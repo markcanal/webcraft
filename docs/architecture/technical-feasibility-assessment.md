@@ -276,6 +276,108 @@ Storybook already provides isolated component development for React and Vite, in
 Reference:
 - [Storybook React + Vite](https://storybook.js.org/docs/get-started/frameworks/react-vite)
 
+### 3.11 Comparative Study: Android Studio Jetpack Compose Preview
+
+Jetpack Compose Preview is the primary product-experience reference for WebCraft. It demonstrates how an IDE can make isolated UI rendering part of the source-editing workflow. This section examines the relevant concepts and distinguishes transferable principles from Android-specific implementation details.
+
+This is a comparative study based on public Android documentation and Android Studio source documentation. It is not evidence that WebCraft has implemented or benchmarked equivalent capabilities.
+
+#### 3.11.1 Compose Preview model
+
+In Jetpack Compose, a developer marks a composable preview entry point with the `@Preview` annotation. Android Studio tooling discovers eligible preview declarations and presents rendered results in its design/preview workflow. The annotated preview function is executable Kotlin code that invokes the composable under inspection; the preview is not merely a static design description.
+
+Preview annotations can carry configuration such as display name, dimensions, background, and UI mode. Parameterized previews can use preview parameter providers to supply representative values. Multipreview annotations allow multiple preview configurations to be declared and rendered from a shared annotation.
+
+**Relevant lesson:** WebCraft needs a discoverable preview entry point and a structured representation of preview configuration. It does not follow that WebCraft must require a source annotation. A VS Code command, CodeLens, context action, or optional project-side preview declaration may be more appropriate; that choice remains open.
+
+#### 3.11.2 Rendering architecture and runtime boundary
+
+Android Studio's Compose Preview architecture uses Android tooling and Layoutlib to render Android UI without requiring a normal emulator/device deployment for the design-time preview workflow. Compose-specific tooling bridges the preview environment to the Compose runtime and invokes the selected preview composable.
+
+This is an Android-specific solution to rendering Android framework UI in an IDE. WebCraft should not attempt to reproduce Layoutlib. React components already target browser DOM APIs, so a browser-based rendering surface is the natural equivalent to investigate. A VS Code Webview can provide the visible surface, while a controlled preview process can prepare and serve the component bundle.
+
+**Relevant lesson:** Keep the preview surface separate from the project-aware compilation and execution process. Do not assume that the Webview itself should own project compilation or arbitrary project execution.
+
+#### 3.11.3 Interactive preview and preview limitations
+
+Compose tooling offers an interactive preview mode in addition to the design-time rendering workflow. This makes it possible to exercise supported UI interactions and observe state changes in the preview environment. Preview execution is nevertheless not identical to running the complete application on a device: some platform services, application-level dependencies, and runtime behaviors are unavailable or constrained.
+
+WebCraft should similarly distinguish an isolated component preview from the complete host application. A React preview should support browser interactions and component-local state, but it cannot automatically recreate unavailable application services, authentication, routing context, network state, or provider configuration. Such dependencies need explicit setup or must be reported as unsupported.
+
+**Relevant lesson:** Interactive rendering is a core value of the preview experience, but isolation boundaries and unsupported dependencies must be visible to developers.
+
+#### 3.11.4 Incremental updates and fast feedback
+
+Android Studio's Compose tooling documentation describes optimized preview update mechanisms, including Fast Preview capabilities in supported environments. These mechanisms aim to shorten the feedback loop by avoiding a full application deployment for every eligible code change. The exact implementation and availability are dependent on Android Studio, Kotlin, and Compose tooling versions.
+
+WebCraft should pursue the same outcome, not copy the same mechanism. For a web project, the relevant investigation is whether the selected project toolchain can provide incremental rebuilds or hot module replacement while preserving the preview session safely. A full reload remains an acceptable fallback for the initial MVP if its behavior and latency are measured.
+
+**Relevant lesson:** Fast feedback is a product goal; specialized in-memory compilation or classloader techniques are not MVP requirements.
+
+#### 3.11.5 Concept mapping: Compose Preview to WebCraft
+
+| Compose Preview concept | Potential WebCraft equivalent | Feasibility assessment | Validation needed |
+|---|---|---|---|
+| `@Composable` function | React component | Direct conceptual equivalent | Define eligible component/export patterns |
+| `@Preview` declaration | Preview command, CodeLens, or explicit preview configuration | Feasible; exact interaction is a product/UX decision | Test discoverability and ambiguity handling |
+| Kotlin/IDE preview discovery | TypeScript/JavaScript AST-assisted discovery | Feasible within documented syntax limits | Test named/default exports, wrappers, generics, and false positives |
+| Preview configuration and metadata | Framework-independent Preview Descriptor | Feasible | Define stable descriptor fields and lifecycle |
+| Layoutlib and Compose rendering bridge | Browser runtime plus React mounting adapter | Feasible in principle; project integration is the main complexity | Prototype React mounting in a Webview using host dependencies |
+| Compose interactive preview | Interactive browser-based Webview | Strong platform fit | Validate input, event handling, state, and session behavior |
+| Preview parameters/providers | Explicit props, sample data, and provider setup | Feasible with developer-supplied setup | Validate configuration model and error reporting |
+| Multipreview | Multiple named preview configurations or viewport variants | Feasible, but not required for MVP | Defer until single-preview lifecycle is stable |
+| Fast Preview | Project-toolchain incremental rebuild/HMR | Depends on supported bundler and project configuration | Measure update latency and state preservation |
+| Run/deploy preview on device | Open or run the host application through its normal runtime | Outside the isolated-preview MVP | Consider only if a later product requirement justifies it |
+
+#### 3.11.6 Transferable principles versus Android-specific mechanisms
+
+**Transferable principles**
+- Keep preview invocation close to the source being edited.
+- Discover previewable UI through language-aware project analysis.
+- Represent preview identity and configuration as explicit metadata.
+- Separate component discovery, preview preparation, rendering, and display.
+- Support real interaction rather than producing screenshots only.
+- Make preview limitations and missing dependencies understandable.
+- Optimize the feedback loop without compromising correctness or resource cleanup.
+
+**Android-specific mechanisms**
+- Kotlin and Android Studio's language/project analysis.
+- The `@Composable` and `@Preview` annotation model.
+- Layoutlib and Android framework rendering.
+- Compose-specific runtime adapters and Android build tooling.
+- Android Studio's preview-specific compilation and classloading mechanisms.
+
+These Android-specific mechanisms are useful reference material, not proposed WebCraft dependencies or implementation requirements.
+
+#### 3.11.7 Implications for the WebCraft feasibility work
+
+The Compose comparison supports the existing direction of investigating a layered preview system:
+
+1. **IDE integration:** VS Code commands and editor affordances initiate preview requests.
+2. **Component discovery:** TypeScript/JavaScript analysis identifies candidate components and reports ambiguity.
+3. **Preview metadata:** A framework-independent descriptor represents the selected component and its explicit setup.
+4. **Preview preparation and runtime:** A project-aware process uses the supported host toolchain and mounts the component through a React adapter.
+5. **Preview surface and lifecycle:** A Webview displays the interactive result and communicates through a validated message contract.
+
+This is a conceptual mapping, not an approved architecture. The current prototype plan must establish whether the proposed process, entry strategy, Webview boundary, dependency reuse, and update behavior work together in representative projects.
+
+**Recommended proof points to retain in the prototype plan**
+- Discover and preview named and default React component exports without modifying application source files.
+- Resolve project dependencies, aliases, CSS, and assets through the supported project toolchain.
+- Render and interact with a component in the VS Code preview surface.
+- Supply required props and providers through explicit preview setup.
+- Refresh after source changes, measure update latency, and document whether state is preserved or reset.
+- Handle missing dependencies and unsupported runtime assumptions with actionable diagnostics.
+- Confirm that preview sessions and child processes are cleaned up when closed.
+- Confirm that preview execution is blocked in Restricted Mode / untrusted workspaces as required by the security model.
+
+**Assessment:** Compose Preview demonstrates that an IDE-native isolated UI preview is a proven developer workflow. Its implementation cannot be transferred directly to the web. WebCraft's feasibility depends on validating the browser-based runtime and host-project toolchain integration, not on recreating Android's rendering infrastructure.
+
+**References for this comparison:**
+- Android Developers, [Compose previews](https://developer.android.com/develop/ui/compose/tooling/previews).
+- Android Developers, [Compose tooling](https://developer.android.com/develop/ui/compose/tooling).
+- Android Open Source Project, [Compose Preview architecture documentation in the Android Studio source tree](https://android.googlesource.com/platform/tools/adt/idea/%2Bshow/8b0e33a0edcd638883ca1da00a6bc4cb3bdb3fb4/compose-designer/docs/architecture.md).
+
 ## 4. Recommended MVP Technical Direction
 
 ### 4.1 Proposed high-level flow
@@ -441,3 +543,6 @@ The evidence supports proceeding to a focused Vite + React prototype. It does **
 10. Storybook, [React + Vite framework](https://storybook.js.org/docs/get-started/frameworks/react-vite).
 11. Webpack, [Node.js API](https://docs.webpack.js.org/api/node).
 12. Microsoft TypeScript, [Compiler API](https://github.com/microsoft/TypeScript/wiki/Using-the-Compiler-API).
+13. Android Developers, [Compose previews](https://developer.android.com/develop/ui/compose/tooling/previews).
+14. Android Developers, [Compose tooling](https://developer.android.com/develop/ui/compose/tooling).
+15. Android Open Source Project, [Compose Preview architecture documentation](https://android.googlesource.com/platform/tools/adt/idea/%2Bshow/8b0e33a0edcd638883ca1da00a6bc4cb3bdb3fb4/compose-designer/docs/architecture.md).

@@ -421,20 +421,11 @@ WebCraft should complement, not dismiss, the existing ecosystem.
 
 ## 16. Approval and Change Control
 
-This document is **Draft v0.1** and is not an approved product baseline.
+This document is **Approved v0.1** and serves as the product requirements baseline for WebCraft as of 2026-12-16.
 
-Review should proceed in the following order:
+Technical architecture, implementation choices, and feasibility recommendations are documented separately and are not approved by this PRD approval. They must be reviewed through the appropriate architecture documents and ADRs before being treated as implementation decisions.
 
-1. Product vision, problem statement, goals, and non-goals.
-2. Target users and product scope.
-3. Functional requirements and priorities.
-4. Non-functional requirements and security expectations.
-5. MVP boundaries and acceptance criteria.
-6. Success measures and open technical questions.
-
-After product review, technical feasibility findings should inform the architecture document and ADRs. Approved requirements should be referenced by stable IDs in subsequent GitHub issues and tests.
-
-Changes to approved requirements should be reviewed and recorded rather than silently changing implementation scope.
+Approved requirements should be referenced by stable IDs in subsequent GitHub issues and tests. Changes to approved requirements must be reviewed and recorded rather than silently changing implementation scope.
 
 ---
 

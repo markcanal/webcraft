@@ -2,7 +2,7 @@
 
 - **Document ID:** WC-PRD-001
 - **Version:** 0.1
-- **Status:** Draft — for review
+- **Status:** Approved
 - **Owner:** WebCraft project
 - **Repository:** [markcanal/webcraft](https://github.com/markcanal/webcraft)
 - **Last updated:** 2026-12-16

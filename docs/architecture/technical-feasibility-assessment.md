@@ -2,7 +2,7 @@
 
 - **Document ID:** WC-TFA-001
 - **Version:** 0.1
-- **Status:** Draft — for review
+- **Status:** Approved
 - **Date:** 2026-12-16
 - **Requirements baseline:** WC-PRD-001, WebCraft PRD v0.1 (approved)
 - **Repository:** markcanal/webcraft
@@ -523,9 +523,13 @@ The assessment is aligned with WC-PRD-001's React + TypeScript MVP, no-source-mo
 
 ## 11. Assessment Conclusion and Approval Boundary
 
-The evidence supports proceeding to a focused Vite + React prototype. It does **not** yet support committing to broad project compatibility, Webpack support, remote development, automatic provider inference, or a fully generalized multi-framework runtime.
+This technical-feasibility assessment, WC-TFA-001 v0.1, is **Approved**. The approved assessment concludes that WebCraft is technically feasible for a deliberately constrained React + TypeScript MVP and supports proceeding to a focused Vite + React prototype.
 
-**Recommended next step:** approve this feasibility direction, then create a Technical Architecture Document and a small set of ADRs informed by the prototype results. Architecture should not treat unproven implementation details in this assessment as settled facts.
+Approval confirms the feasibility findings, risks, proposed direction, and prototype proof gates documented here as the current technical-feasibility baseline. It does **not** mean that the prototype has been completed, that the proposed architecture has been validated in implementation, or that individual architecture and technology decisions are approved.
+
+In particular, this approval does not commit WebCraft to broad project compatibility, Webpack support, remote development, automatic provider inference, or a fully generalized multi-framework runtime. The compatibility matrix and implementation approach remain subject to prototype evidence and subsequent architecture review.
+
+**Next step:** use the approved assessment to plan and execute the focused prototype. Record resulting evidence and decisions in the Technical Architecture Document and relevant ADRs. Do not treat proposed implementation details as settled architecture decisions without that review.
 
 ---
 
